@@ -18,6 +18,7 @@ TALK     = "The Unreasonable Effectiveness of Toric Geometry: Bridging Mathemati
 VENUE    = "Vienna · 2026"
 SPEAKER  = "Nate MacFadden"
 BLUE     = "#2f6fe0"
+GREEN    = "#2e9e5b"
 
 # avatars are read from img/authors/<slug>.* ; slug=None -> initials placeholder
 CORE = [
@@ -28,10 +29,10 @@ CORE = [
 ]
 CONTRIB = [
     {"name": "Sebastian Vander Ploeg Fallon", "slug": "sebastian-vander-ploeg-fallon"},
-    {"name": "Michael Stepniczka",            "slug": "michael-stepniczka"},
-    {"name": "Elijah Sheridan",               "slug": "elijah-sheridan"},
+    {"name": "Michael Stepniczka",            "slug": "michael-stepniczka", "later": True},
+    {"name": "Elijah Sheridan",               "slug": "elijah-sheridan",    "later": True},
     {"name": "Jakob Moritz",                  "slug": "jakob-moritz"},
-    {"name": "Andreas Schachner",             "slug": "andreas-schachner"},
+    {"name": "Andreas Schachner",             "slug": "andreas-schachner",  "later": True},
 ]
 
 # --- image embedding ---------------------------------------------------------
@@ -67,15 +68,16 @@ def person(p, dia, fs):
         return tile(circle(dia, "+", "2px dashed #c4c4c4", "#999", weight="400"), dia, fs, "others", color="#999")
     if p.get("you"):                          # inviting blue "you?" tile
         return tile(circle(dia, "?", f"2px dashed {BLUE}", BLUE, weight="400"), dia, fs, "you?", color=BLUE, weight="600")
-    ring = BLUE if p.get("current") else "#dcdcdc"
+    ring = BLUE if p.get("current") else GREEN if p.get("later") else "#dcdcdc"
     if p["slug"]:
         face = (f'<img src="{avatar_uri(p["slug"])}" style="width:{dia}px;height:{dia}px;border-radius:50%;'
                 f'object-fit:cover;display:block;margin:0 auto;border:3px solid {ring};">')
     else:                                     # initials placeholder for a missing avatar
         initials = "".join(w[0] for w in p["name"].split()[:2]).upper()
         face = circle(dia, initials, f"3px solid {ring}", "#fff", bg="#5b8def")
-    sub = (f'<div style="font-size:10px;color:{BLUE};font-style:italic;">current maintainer</div>'
-           if p.get("current") else "")
+    note = (("current maintainer", BLUE) if p.get("current") else
+            ("arriving later", GREEN) if p.get("later") else None)
+    sub = f'<div style="font-size:10px;color:{note[1]};font-style:italic;">{note[0]}</div>' if note else ""
     return tile(face, dia, fs, p["name"], sub=sub)
 
 def row(people, dia, fs, gap):
